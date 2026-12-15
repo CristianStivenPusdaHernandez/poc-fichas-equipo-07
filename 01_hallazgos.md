@@ -169,23 +169,20 @@ El caso de prueba contempla ingredientes de diferentes categorías, respuestas p
 
 La información utilizada tiene fines exclusivamente académicos y no representa testimonios, prácticas ni conocimientos atribuidos a informantes reales.
 
+### 8.4. Registro de medición
 
-### 8.4. Prueba de llenado automatizado
+La medición del tiempo de llenado del instrumento original constituye la línea base para evaluar posteriormente la facilidad de uso de la prueba de concepto. El procedimiento consiste en medir el tiempo desde el inicio de la captura del caso ficticio hasta la obtención del resumen.
 
 | Indicador | Resultado |
 |---|---|
-| Responsable | ChatGPT, mediante llenado automatizado |
-| Fecha de ejecución | 15/12/2026 |
-| Tiempo de ejecución automatizada | 5,99 segundos |
-| Ingredientes registrados | 10 |
-| Pasos de preparación | 6 |
-| Ingredientes indispensables | 4 |
-| Evidencia | [Ficha completada](evidencias/Ficha_PRUEBA-07-001.xlsx) |
+| Responsable | Equipo 07; responsable de la medición por confirmar. |
+| Fecha y horas de inicio y finalización | No registradas. |
+| Tiempo estimado de llenado | Aproximadamente 30 minutos (estimación preliminar, no cronometrada). |
+| Errores durante el llenado | No registrados. |
+| Dificultades potenciales identificadas en el análisis | Selección de períodos múltiples, asociación manual de ingredientes a pasos y registro de respuestas personalizadas. |
+| Evidencia del registro | [Ficha_PRUEBA-07-001.xlsx](Evidencias/Ficha_PRUEBA-07-001.xlsx) |
 
-La prueba permitió generar una ficha con información ficticia y conservar la estructura del instrumento original.
-
-El tiempo registrado corresponde al procesamiento automatizado y no al tiempo de llenado manual.
-
+La ficha de prueba se encuentra registrada en el repositorio. La duración indicada es una estimación de referencia y no constituye una medición experimental; deberá confirmarse mediante un llenado cronometrado antes de utilizarla como línea base de comparación.
 
 ## 9. Correspondencia entre hallazgos y soluciones técnicas
 
