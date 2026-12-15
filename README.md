@@ -1,4 +1,3 @@
-
 # PoC de fichas de campo: ingredientes, saberes y territorio
 
 **Equipo 07**  
@@ -43,7 +42,7 @@ De acuerdo con las indicaciones del proyecto, quedan fuera del alcance la autent
 
 | Componente | Tecnología | Justificación |
 |---|---|---|
-| Sistema operativo | Linux Fedora | Proporciona un entorno de desarrollo y ejecución compatible con las herramientas seleccionadas y facilita la administración de servicios y dependencias. |
+| Sistema operativo | Linux Fedora (entorno de ejecución previsto) | Proporciona un entorno compatible con las herramientas seleccionadas y facilita la administración de servicios y dependencias. |
 | Base de datos | PostgreSQL | Permite implementar un modelo relacional normalizado, restricciones de integridad, claves foráneas, transacciones y vistas. |
 | Lenguaje backend | Python | Facilita el desarrollo de la lógica de negocio mediante una sintaxis clara, legible y mantenible. |
 | Framework backend | FastAPI | Facilita el desarrollo de servicios REST, la validación de datos y la generación automática de documentación mediante OpenAPI. |
@@ -144,7 +143,7 @@ La base de datos incorpora restricciones de integridad referencial y una vista q
 
 ### 5.5. Entorno Linux
 
-Se seleccionó Linux Fedora como entorno de desarrollo y ejecución del backend y la base de datos.
+Se seleccionó Linux Fedora como entorno de ejecución previsto del backend y la base de datos. El desarrollo puede realizarse en otros sistemas operativos compatibles con las tecnologías seleccionadas.
 
 Las tecnologías seleccionadas permiten mantener la compatibilidad con distribuciones Linux como AlmaLinux, facilitando la futura instalación de la solución en otros entornos.
 
@@ -169,7 +168,6 @@ El Hito 1 comprende la organización del proyecto, el análisis del instrumento 
 | [04_ux.md](docs/04_ux.md) | Prototipo de baja fidelidad y consideraciones de usabilidad. |
 | [01_esquema.sql](db/01_esquema.sql) | Script de creación de la estructura de la base de datos. |
 | [02_catalogos.sql](db/02_catalogos.sql) | Script de carga inicial de los catálogos. |
-| [03_pruebas_modelo.sql](db/03_pruebas_modelo.sql) | Script de comprobación de la integridad del modelo. |
 | [BITACORA_IA.md](BITACORA_IA.md) | Registro del uso de inteligencia artificial durante el proyecto. |
 
 ## 7. Modelo de datos
@@ -195,17 +193,18 @@ El diseño completo se encuentra en [03_modelo_datos.md](docs/03_modelo_datos.md
 
 ### Requisitos
 
-- Entorno Linux.
-- PostgreSQL.
+- PostgreSQL instalado y en funcionamiento.
+- Entorno compatible con PostgreSQL (los comandos siguientes utilizan una terminal de Linux).
 - Cliente de línea de comandos psql.
 - Git.
 
 ### Creación de la base de datos
 
-Desde el directorio raíz del repositorio, ejecutar:
+Desde el directorio raíz del repositorio, configurar la codificación del cliente antes de ejecutar los scripts y crear una base de datos nueva con codificación UTF-8:
 
 ```bash
-createdb -h localhost -U postgres poc_fichas_hito1
+export PGCLIENTENCODING=UTF8
+createdb -h localhost -U postgres -E UTF8 -T template0 poc_fichas_hito1
 ```
 
 ### Creación del esquema
@@ -220,19 +219,32 @@ psql -h localhost -U postgres -d poc_fichas_hito1 -v ON_ERROR_STOP=1 -f db/01_es
 psql -h localhost -U postgres -d poc_fichas_hito1 -v ON_ERROR_STOP=1 -f db/02_catalogos.sql
 ```
 
-### Comprobación del modelo
+### Comprobación de la carga inicial
+
+Después de ejecutar los dos scripts, comprobar las tablas, la vista y los conteos mediante consultas de solo lectura:
 
 ```bash
-psql -h localhost -U postgres -d poc_fichas_hito1 -v ON_ERROR_STOP=1 -f db/03_pruebas_modelo.sql
+psql -h localhost -U postgres -d poc_fichas_hito1 -v ON_ERROR_STOP=1
 ```
 
-El script de comprobación permite verificar la carga de catálogos, el almacenamiento de borradores, las relaciones entre ingredientes y pasos, las restricciones de integridad y el cálculo del resumen.
+Dentro de `psql`, ejecutar:
 
-Las operaciones de prueba se realizan dentro de una transacción que finaliza mediante ROLLBACK, evitando almacenar permanentemente los registros utilizados durante las comprobaciones.
+```sql
+SELECT
+    (SELECT COUNT(*) FROM catalogo) AS catalogos,
+    (SELECT COUNT(*) FROM opcion_catalogo) AS opciones,
+    (SELECT COUNT(*) FROM categoria_parte) AS combinaciones;
+```
+
+Resultados esperados: 33 catálogos, 371 opciones y 632 combinaciones.
+
+Para listar las nueve tablas y la vista `resumen_ficha`, ejecutar los comandos `\dt` y `\dv` en `psql`.
+
+Durante el Hito 1 se realizaron comprobaciones auxiliares de integridad, almacenamiento de borradores, relaciones entre ingredientes y pasos y cálculo del resumen. Los resultados se documentan en [03_modelo_datos.md](docs/03_modelo_datos.md).
 
 Los scripts deben ejecutarse en una base de datos nueva, siguiendo el orden establecido.
 
-El archivo `.env.example` contiene los parámetros de referencia para la configuración de la conexión con PostgreSQL. Las credenciales reales se gestionarán mediante variables de entorno y no se almacenarán en el repositorio.
+El archivo `.env.example` contiene los parámetros de referencia para la configuración de la conexión con PostgreSQL. Ajustar `DB_NAME` al nombre de la base de datos creada (`poc_fichas_hito1` en este ejemplo) y los parámetros de usuario y conexión a los del entorno utilizado. Las credenciales reales se gestionarán mediante variables de entorno y no se almacenarán en el repositorio.
 
 ## 9. Gestión del repositorio
 
@@ -272,8 +284,7 @@ poc-fichas-equipo-07/
 │   └── modelo_er.mmd
 └── db/
     ├── 01_esquema.sql
-    ├── 02_catalogos.sql
-    └── 03_pruebas_modelo.sql
+    └── 02_catalogos.sql
 ```
 
 ## 11. Uso de inteligencia artificial
