@@ -124,3 +124,30 @@ Las correcciones realizadas permitieron ajustar las propuestas generadas por int
 La validación del modelo incluyó la ejecución del esquema y los catálogos en una base nueva, la corrección del procedimiento de codificación y la visualización del diagrama Mermaid. Los dos scripts SQL entregables son `01_esquema.sql` y `02_catalogos.sql`.
 
 La inteligencia artificial constituye un recurso de apoyo para el desarrollo de la prueba de concepto, mientras que la responsabilidad sobre las decisiones técnicas y los entregables corresponde al equipo 07.
+
+## 8. Construcción y validación del Hito 2
+
+El 17 de diciembre de 2026, Codex apoyó la implementación de las actividades 5 y 6 en la rama `feature/hito2-poc`.
+
+| Intervención | Trabajo realizado | Dificultad y corrección |
+|---|---|---|
+| Configuración del entorno | Se detectaron Python 3.14.10, Node.js 24.24.0, npm 11.21.3 y PostgreSQL 18.6 en Fedora 44. Se instalaron las dependencias de Python en `.venv` y las de JavaScript en `frontend`. | El entorno inicial restringía DNS y la creación de sockets. Tras el cambio de permisos se preparó el clúster de la PoC en `.pg-local` con autenticación por usuario de Linux. Se cargaron los dos scripts en una base nueva y se verificaron los conteos 33, 371 y 632. |
+| API REST y persistencia | Se contrastaron columnas, claves y validaciones del esquema con los modelos de entrada. Se implementaron transacciones, consultas parametrizadas, lectura de catálogos, validaciones de borrador y finalización, y consulta de `resumen_ficha`. | Se alinearon las validaciones de catálogo con los disparadores SQL. La API acepta texto libre sin un identificador de opción y exige el detalle de «Otro» al finalizar. |
+| Interfaz React | Se implementaron el listado y las cuatro etapas, con edición de registros relacionados, búsqueda en catálogos, partes dependientes, mensajes de validación y aviso de salida. | La primera comprobación de navegador no encontró un selector por su etiqueta implícita. Se verificó su nombre accesible, se ajustó la comprobación para localizarlo por rol y se asociaron explícitamente etiquetas y mensajes de error con los controles. |
+| Demostración y verificación | Se creó y recuperó el borrador ficticio `PRUEBA-07-001`, se comprobó el rechazo de datos incompatibles y de la finalización incompleta, se editó y finalizó la ficha, y se consultaron sus relaciones y su resumen mediante HTTP y SQL. | La consulta directa a PostgreSQL confirmó dos ingredientes, un indispensable, dos pasos, tres períodos, dos ingredientes en el segundo paso y 40 minutos calculados. En navegador se verificaron búsqueda, navegación, filtrado, duplicación, eliminación, aviso de cambios y diseño móvil. Vite compiló correctamente. |
+
+### Corrección de selectores y respuestas personalizadas
+
+A petición del usuario, Codex retiró las opciones agregadas por la interfaz y restringió el texto personalizado a las opciones originales «Otro» y «Otro (escriba cuál)». Se aplicó la misma regla en la API. Se actualizó la ficha ficticia para usar una comunidad del catálogo vigente. Las pruebas cubrieron respuestas sin opción, con una opción distinta de «Otro», con una opción de un catálogo incorrecto y con un período «Otro» válido.
+
+### Consentimiento informado y fichas de prueba
+
+Codex reubicó el consentimiento entre los datos del registro y los del informante. El formulario presenta Sí, No y Pendiente. Una ficha nueva inicia en Pendiente, que corresponde al valor nulo del campo existente.
+
+Se crearon tres fichas ficticias mediante la API. PRUEBA-07-002 quedó completa con Sí. PRUEBA-07-003 y PRUEBA-07-004 conservaron su estado de borrador al intentar finalizarlas con No y Pendiente, respectivamente. Las pruebas comprobaron creación, recuperación, edición, períodos, ingredientes asociados, catálogo de partes y resumen. La consulta SQL confirmó dos ingredientes, dos pasos y 45 minutos en cada ficha. En navegador se verificaron búsqueda, apertura, mensajes junto al campo, guardado y recuperación de No y Pendiente, y el ancho de la interfaz móvil. La compilación de Vite finalizó correctamente.
+
+### Captura de ubicación en Datos del registro
+
+Codex incorporó el botón «Obtener ubicación actual» con la API `navigator.geolocation`. El navegador solicita permiso al pulsarlo. En contextos seguros, la captura completa latitud y longitud, que siguen siendo editables y opcionales. Por HTTP desde una IP local, la interfaz presenta los campos manuales.
+
+Se verificó en Brave con una posición ficticia emulada la captura en `127.0.0.1`, la edición, el guardado y la recuperación de las coordenadas. Se simularon los errores de permiso denegado, ubicación no disponible y tiempo de espera agotado en `localhost`. Se comprobó el ingreso manual y la ausencia del botón desde la IP local por HTTP con un perfil móvil emulado. La API rechazó coordenadas fuera de rango y un par incompleto. Se restauraron las coordenadas vacías de la ficha usada para la prueba y la compilación de Vite pasó. El esquema de PostgreSQL permaneció intacto.

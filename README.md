@@ -38,50 +38,49 @@ La solución contempla las siguientes funcionalidades:
 
 De acuerdo con las indicaciones del proyecto, quedan fuera del alcance la autenticación de usuarios, los roles, la auditoría de cambios, la importación de archivos Excel, la carga de fotografías, el funcionamiento sin conexión y el despliegue en servidores de producción.
 
-## 4. Tecnologías seleccionadas
+## 4. Herramientas del Hito 2
 
-| Componente | Tecnología | Justificación |
-|---|---|---|
-| Sistema operativo | Linux Fedora (entorno de ejecución previsto) | Proporciona un entorno compatible con las herramientas seleccionadas y facilita la administración de servicios y dependencias. |
-| Base de datos | PostgreSQL | Permite implementar un modelo relacional normalizado, restricciones de integridad, claves foráneas, transacciones y vistas. |
-| Lenguaje backend | Python | Facilita el desarrollo de la lógica de negocio mediante una sintaxis clara, legible y mantenible. |
-| Framework backend | FastAPI | Facilita el desarrollo de servicios REST, la validación de datos y la generación automática de documentación mediante OpenAPI. |
-| Acceso a datos | Psycopg 3 | Permite establecer conexiones con PostgreSQL, ejecutar consultas parametrizadas y gestionar transacciones. |
-| Frontend | React | Permite construir interfaces dinámicas mediante componentes reutilizables, facilitando la gestión de formularios y estados de la aplicación. |
-| Herramienta de desarrollo frontend | Vite | Facilita la configuración, ejecución y compilación del proyecto React. |
-| Lenguaje frontend | JavaScript | Permite implementar la lógica de interacción, gestionar los formularios y realizar solicitudes al backend. |
-| Estilos | CSS | Permite definir la presentación visual y adaptar la interfaz a diferentes tamaños de pantalla. |
-| Comunicación | API REST mediante HTTP y JSON | Facilita el intercambio de información entre el frontend y el backend, manteniendo la separación de responsabilidades. |
-| Modelado de datos | Mermaid | Facilita la representación del modelo entidad-relación mediante código, permitiendo su documentación y control de versiones. |
-| Control de versiones | Git y GitHub | Permite gestionar el trabajo colaborativo mediante ramas, issues, milestones, commits y Pull Requests. |
-
-La selección tecnológica considera la facilidad de desarrollo, mantenibilidad, portabilidad y compatibilidad con sistemas operativos Linux, particularmente Fedora y AlmaLinux.
+| Herramienta | Uso y motivo de elección |
+|---|---|
+| Fedora 44 | Entorno de ejecución y verificación de la PoC. Permitió ejecutar Python, Node.js y un clúster PostgreSQL local en la misma máquina de la demostración. |
+| React, JavaScript y CSS | React mantiene el estado del formulario y permite editar ingredientes y pasos sin recargar la página. JavaScript maneja las interacciones y las solicitudes a la API. CSS adapta el formulario y el listado al ancho disponible. |
+| Node.js, npm y Vite | Node.js ejecuta las herramientas del frontend. npm instala las versiones fijadas en `package-lock.json`. Vite sirve la interfaz durante el desarrollo, reenvía las peticiones al backend y compila los archivos estáticos. |
+| Python, `venv` y pip | Python implementa las reglas del registro. `venv` aísla las dependencias y pip las instala desde `backend/requirements.txt`. |
+| FastAPI, Pydantic y Uvicorn | FastAPI define la API REST y genera OpenAPI y Swagger UI. Pydantic valida la estructura y los tipos de las fichas. Uvicorn sirve la API por HTTP en el puerto 8000. |
+| Psycopg 3 y PostgreSQL | Psycopg ejecuta consultas SQL parametrizadas y gestiona la transacción que guarda la ficha y sus relaciones. PostgreSQL aplica las restricciones del modelo del Hito 1 y calcula los indicadores mediante la vista `resumen_ficha`. |
+| `initdb`, `pg_ctl`, `createdb` y `psql` | Las utilidades de PostgreSQL preparan e inician el clúster aislado, crean la base exclusiva de la PoC, cargan los dos scripts originales y permiten verificar los datos con SQL. |
+| `curl`, `backend.demo` y Playwright con Brave | `curl` comprobó la disponibilidad de los servicios. `backend.demo` ejercitó la API con una ficha ficticia. Playwright con Brave verificó las interacciones del formulario y la vista móvil durante la implementación. |
+| Git, GitHub y Mermaid | Git aisló los cambios en la rama del Hito 2. GitHub aloja el repositorio del equipo. Mermaid permite editar y revisar los diagramas desde el mismo repositorio. |
+| Codex | Apoyó la implementación, el diagnóstico y las pruebas. Las intervenciones y correcciones se registran en la [bitácora](BITACORA_IA.md). |
 
 ## 5. Arquitectura de componentes
 
 Se seleccionó una arquitectura cliente-servidor con un backend monolítico modular y separación lógica entre la presentación, la lógica de negocio y la persistencia de datos.
 
-El diseño parte del análisis de la ficha Excel original, la normalización de sus datos y la construcción de un modelo relacional en PostgreSQL. La información será gestionada mediante una API REST desarrollada con Python y FastAPI, y presentada al usuario mediante una interfaz web construida con React.
+El diseño parte del análisis de la ficha Excel original, la normalización de sus datos y la construcción de un modelo relacional en PostgreSQL. La API REST desarrollada con Python y FastAPI gestiona la información. La interfaz web de React presenta los formularios y el resumen.
 
-### Diagrama de arquitectura
+### Cómo se conectan las herramientas
 
 ```mermaid
 flowchart LR
-    E[Instrumento original Excel]
-    N[Análisis y normalización hasta 3FN]
-
-    E --> N
-
-    subgraph L[Entorno Linux]
-        D[(PostgreSQL)]
-        B[Backend - Python y FastAPI]
-        D <-->|Psycopg 3 / SQL| B
+    U["Navegador"]
+    subgraph L["Fedora · entorno de la PoC"]
+        F["React + JavaScript + CSS<br/>Formularios y resumen"]
+        V["Vite · Node.js + npm<br/>Desarrollo y compilación"]
+        A["Uvicorn + FastAPI + Pydantic<br/>API y validación"]
+        P["Psycopg 3<br/>Consultas y transacciones"]
+        D[("PostgreSQL<br/>Fichas, catálogos y resumen_ficha")]
+        V -->|"Sirve la interfaz en 5173"| F
+        V <-->|"Reenvía /api en desarrollo"| A
+        A --> P
+        P <-->|"SQL parametrizado"| D
     end
-
-    N -->|Diseño del modelo relacional| D
-    B <-->|API REST - HTTP / JSON| F[Frontend - React y Vite]
-    F <--> U[Usuario - Navegador web]
+    U <-->|"Muestra la interfaz y recibe acciones"| F
+    F <-->|"HTTP y JSON"| V
+    H["Hito 1 · dos scripts SQL"] -->|"Cargan esquema y catálogos"| D
 ```
+
+Al guardar una ficha, React envía sus datos en JSON. Vite reenvía la solicitud a FastAPI, que valida los datos y guarda la ficha y sus relaciones en una transacción mediante Psycopg 3. Cuando se consulta el resumen, la API lee los indicadores de la vista de PostgreSQL y los devuelve a la interfaz.
 
 ### 5.1. Instrumento original Excel
 
@@ -93,9 +92,7 @@ El Excel se utiliza como instrumento de referencia para el diseño, no como meca
 
 ### 5.2. Frontend
 
-El frontend se construirá utilizando React, JavaScript, CSS y Vite.
-
-Será responsable de:
+El frontend utiliza React, JavaScript, CSS y Vite. Sus responsabilidades son las siguientes.
 
 - Presentar los formularios de registro de fichas.
 - Gestionar la navegación entre las secciones.
@@ -110,9 +107,7 @@ React permitirá organizar la interfaz mediante componentes reutilizables, facil
 
 ### 5.3. Backend
 
-El backend se construirá utilizando Python y FastAPI.
-
-Será responsable de:
+El backend utiliza Python y FastAPI. Sus responsabilidades son las siguientes.
 
 - Recibir y procesar las solicitudes HTTP del frontend.
 - Implementar las reglas de negocio.
@@ -123,7 +118,7 @@ Será responsable de:
 - Proporcionar los datos necesarios para la visualización del resumen.
 - Gestionar los errores y las respuestas de la API.
 
-La comunicación con PostgreSQL se realizará mediante Psycopg 3, utilizando consultas parametrizadas y mecanismos de control transaccional.
+La comunicación con PostgreSQL se realiza mediante Psycopg 3, utilizando consultas parametrizadas y mecanismos de control transaccional.
 
 ### 5.4. Base de datos
 
@@ -189,62 +184,99 @@ El modelo contempla:
 
 El diseño completo se encuentra en [03_modelo_datos.md](docs/03_modelo_datos.md).
 
-## 8. Configuración de la base de datos
+## 8. Instalación y ejecución del Hito 2
 
-### Requisitos
+La PoC se ejecuta en Fedora con Python, Node.js, npm y PostgreSQL. Se comprobó con Python 3.14, Node.js 24 y PostgreSQL 18. Ejecuta los comandos desde la raíz del repositorio.
 
-- PostgreSQL instalado y en funcionamiento.
-- Entorno compatible con PostgreSQL (los comandos siguientes utilizan una terminal de Linux).
-- Cliente de línea de comandos psql.
-- Git.
-
-### Creación de la base de datos
-
-Desde el directorio raíz del repositorio, configurar la codificación del cliente antes de ejecutar los scripts y crear una base de datos nueva con codificación UTF-8:
+### Dependencias
 
 ```bash
-export PGCLIENTENCODING=UTF8
-createdb -h localhost -U postgres -E UTF8 -T template0 poc_fichas_hito1
+python3 -m venv .venv
+.venv/bin/python -m pip install -r backend/requirements.txt
+npm --prefix frontend ci
 ```
 
-### Creación del esquema
+### PostgreSQL local para la PoC
+
+Esta configuración crea un clúster independiente, con autenticación local por el usuario de Linux y un socket privado. Usa `.pg-local` como directorio de datos. Si ya dispones de una instancia autorizada, crea una base exclusiva, configura la conexión con ayuda de `.env.example` y aplica los dos scripts únicamente si confirmas que la base está vacía.
 
 ```bash
-psql -h localhost -U postgres -d poc_fichas_hito1 -v ON_ERROR_STOP=1 -f db/01_esquema.sql
+(
+  set -e
+  pgdir="$PWD/.pg-local"
+  mkdir -p -m 700 "$pgdir"
+  if [ ! -f "$pgdir/data/PG_VERSION" ]; then
+    initdb -D "$pgdir/data" --encoding=UTF8 --locale=C.UTF-8 \
+      --auth-local=peer --auth-host=scram-sha-256
+  fi
+
+  export PGHOST="$pgdir" PGPORT=55407 PGCLIENTENCODING=UTF8
+  if ! pg_isready -q; then
+    pg_ctl -D "$pgdir/data" -l "$pgdir/postgres.log" \
+      -o "-c listen_addresses='' -k $pgdir -p $PGPORT" -w start
+  fi
+
+  export PGDATABASE=poc_fichas_equipo_07
+  existe=$(psql -XAt -d postgres -c "SELECT 1 FROM pg_database WHERE datname = 'poc_fichas_equipo_07'")
+  if [ -z "$existe" ]; then
+    createdb "$PGDATABASE"
+  fi
+
+  objetos=$(psql -XAt -c "SELECT count(*) FROM pg_class WHERE relnamespace = 'public'::regnamespace")
+  if [ "$objetos" = 0 ]; then
+    psql -X -v ON_ERROR_STOP=1 -f db/01_esquema.sql -f db/02_catalogos.sql
+  fi
+
+  if [ ! -e .env ]; then
+    umask 077
+    cat > .env <<EOF
+DB_HOST="$PGHOST"
+DB_PORT=$PGPORT
+DB_NAME=$PGDATABASE
+DB_USER=$(id -un)
+DB_PASSWORD=
+EOF
+  fi
+
+  psql -X -v ON_ERROR_STOP=1 -c "SELECT
+    (SELECT count(*) FROM catalogo) AS catalogos,
+    (SELECT count(*) FROM opcion_catalogo) AS opciones,
+    (SELECT count(*) FROM categoria_parte) AS combinaciones"
+)
 ```
 
-### Carga inicial de catálogos
+Los conteos esperados son 33 catálogos, 371 opciones y 632 combinaciones. Si ya existe un archivo `.env`, verifica que apunte a la base de la PoC. Git ignora el archivo de configuración local y los datos de PostgreSQL.
+
+### Servicios
+
+En la primera terminal:
 
 ```bash
-psql -h localhost -U postgres -d poc_fichas_hito1 -v ON_ERROR_STOP=1 -f db/02_catalogos.sql
+set -a
+. ./.env
+set +a
+.venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-### Comprobación de la carga inicial
-
-Después de ejecutar los dos scripts, comprobar las tablas, la vista y los conteos mediante consultas de solo lectura:
+En la segunda terminal:
 
 ```bash
-psql -h localhost -U postgres -d poc_fichas_hito1 -v ON_ERROR_STOP=1
+npm --prefix frontend run dev -- --host 127.0.0.1
 ```
 
-Dentro de `psql`, ejecutar:
+- [Aplicación web](http://127.0.0.1:5173/)
+- [Swagger UI](http://127.0.0.1:8000/docs)
+- [Salud de la API y conexión con PostgreSQL](http://127.0.0.1:8000/api/salud)
 
-```sql
-SELECT
-    (SELECT COUNT(*) FROM catalogo) AS catalogos,
-    (SELECT COUNT(*) FROM opcion_catalogo) AS opciones,
-    (SELECT COUNT(*) FROM categoria_parte) AS combinaciones;
-```
+Vite reenvía las rutas `/api` a `http://127.0.0.1:8000`. Se puede cambiar el destino con la variable de entorno `API_PROXY_TARGET`. Ejecuta `npm --prefix frontend run build` para compilar la interfaz.
 
-Resultados esperados: 33 catálogos, 371 opciones y 632 combinaciones.
+### Demostración con datos ficticios
 
-Para listar las nueve tablas y la vista `resumen_ficha`, ejecutar los comandos `\dt` y `\dv` en `psql`.
+Consulta las [capturas de funcionamiento](capturas/README.md) para ver los flujos de registro, validación y persistencia.
 
-Durante el Hito 1 se realizaron comprobaciones auxiliares de integridad, almacenamiento de borradores, relaciones entre ingredientes y pasos y cálculo del resumen. Los resultados se documentan en [03_modelo_datos.md](docs/03_modelo_datos.md).
+Con el backend activo, ejecuta `.venv/bin/python -m backend.demo` una vez para crear y verificar `PRUEBA-07-001`. El comando conserva una ficha preexistente con ese código. Busca el código en el listado, abre **Locro de papa** y revisa las etapas de ingredientes, preparación y resumen. El segundo paso vincula papa y queso fresco. La vista SQL presenta dos ingredientes, un indispensable, dos pasos, 40 minutos calculados y 0,75 horas declaradas.
 
-Los scripts deben ejecutarse en una base de datos nueva, siguiendo el orden establecido.
-
-El archivo `.env.example` contiene los parámetros de referencia para la configuración de la conexión con PostgreSQL. Ajustar `DB_NAME` al nombre de la base de datos creada (`poc_fichas_hito1` en este ejemplo) y los parámetros de usuario y conexión a los del entorno utilizado. Las credenciales reales se gestionarán mediante variables de entorno y no se almacenarán en el repositorio.
+El borrador admite campos incompletos. Para finalizar se requieren código, fecha, comunidad, plato, informante, consentimiento afirmativo, al menos un ingrediente con nombre y un paso con descripción. Selecciona una opción original «Otro» para registrar una respuesta personalizada. Al finalizar, completa el detalle de cada opción «Otro» seleccionada. Si registras coordenadas, introduce latitud y longitud juntas. El resumen refleja el último guardado realizado en PostgreSQL.
 
 ## 9. Gestión del repositorio
 
@@ -276,6 +308,19 @@ poc-fichas-equipo-07/
 ├── BITACORA_IA.md
 ├── .gitignore
 ├── .env.example
+├── backend/
+│   ├── requirements.txt
+│   ├── main.py
+│   ├── models.py
+│   ├── db.py
+│   ├── fichas.py
+│   └── demo.py
+├── frontend/
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── vite.config.js
+│   ├── index.html
+│   └── src/
 ├── docs/
 │   ├── 01_hallazgos.md
 │   ├── 02_requisitos.md
