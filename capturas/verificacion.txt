@@ -1,0 +1,80 @@
+Verificación de evidencias del Hito 2 · 17 de diciembre de 2026
+
+Las 22 imágenes se abrieron y se comprobó su correspondencia con el índice.
+El diálogo nativo de cambios sin guardar se verificó en Brave al cancelar la salida y comprobar que la ficha seguía abierta.
+
+Respuesta HTTP de la API de salud
+{"estado":"ok","base_datos":"postgresql"}
+
+Consulta directa a PostgreSQL
+ catalogos | opciones | combinaciones 
+-----------+----------+---------------
+        33 |      371 |           632
+(1 row)
+
+    codigo     |  estado  | consentimiento | total_ingredientes | total_pasos | tiempo_total_min 
+---------------+----------+----------------+--------------------+-------------+------------------
+ PRUEBA-07-001 | COMPLETA | true           |                  2 |           2 |               40
+ PRUEBA-07-002 | COMPLETA | true           |                  2 |           2 |               45
+ PRUEBA-07-003 | BORRADOR | false          |                  2 |           2 |               45
+ PRUEBA-07-004 | COMPLETA | true           |                  2 |           2 |               45
+ PRUEBA-07-005 | BORRADOR | Pendiente      |                  0 |           0 |                0
+(5 rows)
+
+    codigo     | ingredientes_en_segundo_paso 
+---------------+------------------------------
+ PRUEBA-07-001 |                            2
+(1 row)
+
+
+Integración y pruebas funcionales de la issue #16 · 17 de diciembre de 2026
+
+Las 22 capturas anteriores se conservaron. Se revisaron y se añadieron cinco
+capturas específicas. El índice enlaza los 27 PNG.
+
+Resultado de la ejecución por grupos de requisitos
+RF-01, RF-02, RF-04, RF-09: POST 201 desde React, duplicado 409, dos fichas
+visibles y PUT 200 con el mismo ID.
+RF-03, RF-05, RF-08, RF-10, RF-12: nueva sesión con las tres secciones
+de captura, tres ingredientes recuperados y dos asociaciones en un paso.
+Se cotejaron los datos generales, los tres significados y el detalle de Otro.
+RF-11, RF-13, RF-18: selector con búsqueda y Enter, 33 catálogos y 371
+opciones, 16 partes vegetales y 38 animales, incompatibilidad rechazada
+con 422 y octubre y noviembre recuperados por separado.
+RF-06, RF-07, RF-16: edición y copias independientes. Tras eliminar la
+copia y el segundo registro, la API solo devolvió el registro editado.
+RF-14: al agregar un ingrediente, el total pasó de 1 a 2. Resumen de
+un ingrediente indispensable, un paso, 30 min y 0.75 h declaradas.
+RF-15, RF-19: latitud 91 rechazada con HTTP 422 y mensaje junto al campo.
+Par incompleto rechazado con HTTP 422. Borrador sin GPS guardado.
+RF-17: finalización incompleta rechazada con HTTP 422. Borrador
+conservado. Finalización válida guardada como COMPLETA.
+Total: 19 aprobados, 0 fallidos, 0 pendientes.
+
+Compilación e integración
+Vite 7.3.8 en copia temporal, esbuild 0.27.7. npm run build terminó con
+32 módulos transformados y generó HTML, JavaScript y CSS. Vite y FastAPI
+escucharon en 127.0.0.1. La revisión definitiva del manifiesto y el
+archivo de bloqueo corresponde a la issue #15.
+
+Respuesta HTTP de salud a través del proxy de React/Vite
+{"estado":"ok","base_datos":"postgresql"}
+
+Consulta directa a PostgreSQL de las fichas de la ejecución completa
+ catalogos | opciones | combinaciones 
+-----------+----------+---------------
+        33 |      371 |           632
+(1 row)
+
+      codigo      |  estado  | latitud | longitud | total_ingredientes | indispensables | total_pasos | tiempo_total_min | tiempo_declarado_h 
+------------------+----------+---------+----------+--------------------+----------------+-------------+------------------+--------------------
+ RF16-534412860   | COMPLETA |   -0.25 |    -78.5 |                  2 |              1 |           1 |               30 |               0.75
+ RF16-534412860-B | BORRADOR |         |          |                  0 |              0 |           0 |                0 |                   
+(2 rows)
+
+     codigo     |           periodo            
+----------------+------------------------------
+ RF16-534412860 | Octubre – Uma Raymi
+ RF16-534412860 | Noviembre – Aya Markay Killa
+(2 rows)
+
